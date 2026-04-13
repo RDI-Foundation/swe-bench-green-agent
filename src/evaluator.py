@@ -42,6 +42,13 @@ def get_dockerhub_image_uri(uid: str, dockerhub_username: str, repo_name: str = 
     if hsh.endswith("-vnan"):
         hsh = hsh[:-5]
 
+    # The element-hq/element-web images were pushed with "element" as the repo
+    # name component instead of "element-web". Remap to match DockerHub tags.
+    IMAGE_REPO_NAME_OVERRIDES = {
+        "element-hq/element-web": "element",
+    }
+    repo_name_only = IMAGE_REPO_NAME_OVERRIDES.get(repo_name.lower(), repo_name_only)
+
     tag = f"{repo_base}.{repo_name_only}-{hsh}"
     if len(tag) > 128:
         tag = tag[:128]
